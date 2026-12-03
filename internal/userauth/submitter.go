@@ -92,11 +92,15 @@ func NewCredentialSubmitter(
 		userAgent:             config.UserAgent,
 	}
 
-	// Reuse the stored credential when it matches the current manifest version;
-	// otherwise register for a new one.
+	// Reuse the stored credential when it matches the current manifest version,
+	// migrating it to the new format first.
 	stored := cs.store.Get()
 	if stored.Credential != "" && stored.ManifestVersion == cs.manifestVersion {
-		return cs, nil
+		if err := cs.maybeMigrate(&stored); err != nil {
+			cs.logger.Warnf("userauth: cannot migrate stored credential, registering anew: %s", err.Error())
+		} else {
+			return cs, nil
+		}
 	}
 
 	cs.logger.Info("userauth: registering for a new anonymous credential")
@@ -104,14 +108,46 @@ func NewCredentialSubmitter(
 	if err != nil {
 		return nil, err
 	}
-	if err := cs.store.Set(StoredCredential{
-		Credential:      credential,
-		ManifestVersion: cs.manifestVersion,
-		PublicParams:    cs.publicParams,
-	}); err != nil {
+	if err := cs.storeCredential(credential); err != nil {
 		return nil, err
 	}
 	return cs, nil
+}
+
+// storeCredential persists the given credential for the current manifest,
+// stamped with the staticlib's ooniauth protocol version.
+func (cs *CredentialSubmitter) storeCredential(credential string) error {
+	version, err := ProtocolVersion()
+	if err != nil {
+		cs.logger.Warnf("userauth: cannot read protocol version: %s", err.Error())
+	}
+	return cs.store.Set(StoredCredential{
+		Credential:      credential,
+		ManifestVersion: cs.manifestVersion,
+		PublicParams:    cs.publicParams,
+		ProtocolVersion: version,
+	})
+}
+
+// maybeMigrate upgrades a stored credential to the current on-wire format when
+// its recorded protocol version is missing or stale, then persists the migrated
+// credential stamped with the current version. It is a no-op when the stored
+// credential is already current.
+func (cs *CredentialSubmitter) maybeMigrate(stored *StoredCredential) error {
+	version, err := ProtocolVersion()
+	if err != nil {
+		return err
+	}
+	if stored.ProtocolVersion == version {
+		return nil
+	}
+	migrated, err := MigrateCredential(stored.Credential, stored.PublicParams)
+	if err != nil {
+		return err
+	}
+	stored.Credential = migrated
+	stored.ProtocolVersion = version
+	return cs.store.Set(*stored)
 }
 
 // submitWithCredential performs the authenticated submission and credential
@@ -150,11 +186,7 @@ func (cs *CredentialSubmitter) submitWithCredential(m *model.Measurement) (strin
 	}
 
 	// Persist the rotated credential for the next submission.
-	if err := cs.store.Set(StoredCredential{
-		Credential:      result.Credential,
-		ManifestVersion: cs.manifestVersion,
-		PublicParams:    cs.publicParams,
-	}); err != nil {
+	if err := cs.storeCredential(result.Credential); err != nil {
 		return "", err
 	}
 
