@@ -257,7 +257,7 @@ in the toplevel directory.
 ### The userauth staticlib
 
 The `ooniprobe` and `miniooni` binaries link a Rust static library
-(`libuniffi_ooniprobe.a`) built from
+(`libpassport.a`) built from
 [ooniprobe-rs](https://github.com/ooni/ooniprobe-rs). The `make CLI/*` targets
 obtain it through the `userauth` target, which runs the buildtool and by
 **default downloads a prebuilt bundle** from the pinned ooniprobe-rs release.
