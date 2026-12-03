@@ -114,7 +114,7 @@ At the end, before committing and pusing, one should check that it's all good us
 
 ## Userauth staticlib
 
-The CLI links the `libuniffi_ooniprobe.a` static library built from
+The CLI links the `libpassport.a` static library built from
 [ooniprobe-rs](https://github.com/ooni/ooniprobe-rs). The `userauth` Makefile target runs
 `./internal/cmd/buildtool <os> userauth`, which obtains the staticlib one of two ways
 depending on the `USERAUTH_FROM_SOURCE` environment variable:
