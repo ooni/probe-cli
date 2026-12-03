@@ -16,6 +16,40 @@ const (
 	migrationProtocolFloor = "v0.2.0"
 )
 
+// passport implementes credentialFFI
+type passport struct {
+	// proxy is the proxy URL to route FFI requests through ("" means none).
+	proxy string
+
+	// timeout is the per-request timeout in seconds (<= 0 means the default).
+	timeout float32
+
+	// userAgent is the user-agent string used by the FFI's http client.
+	userAgent string
+}
+
+var _ credentialFFI = passport{}
+
+func (p passport) register(url, publicParams, manifestVersion string) (string, error) {
+	return Register(url, publicParams, manifestVersion, p.proxy, p.userAgent, p.timeout)
+}
+
+func (p passport) submit(url, content, probeCC, probeASN string, cfg *CredentialConfig) (RotatedCredential, error) {
+	return Submit(url, content, probeCC, probeASN, p.proxy, p.userAgent, p.timeout, cfg)
+}
+
+func (passport) probeID(credentialB64, probeASN, probeCC string) (string, error) {
+	return ProbeID(credentialB64, probeASN, probeCC)
+}
+
+func (passport) migrateCredential(credentialB64, publicParams string) (string, error) {
+	return MigrateCredential(credentialB64, publicParams)
+}
+
+func (passport) protocolVersion() (string, error) {
+	return ProtocolVersion()
+}
+
 // CredentialSubmitter implements [model.Submitter].
 type CredentialSubmitter struct {
 	registerURL           string
@@ -26,12 +60,10 @@ type CredentialSubmitter struct {
 	manifestVersion       string
 	ageRange              ParamRange
 	measurementCountRange ParamRange
-	proxy                 string
-	timeout               float32
 	store                 *CredStore
 	logger                model.Logger
 	fallback              model.Submitter
-	userAgent             string
+	ffi                   credentialFFI
 }
 
 var _ model.Submitter = &CredentialSubmitter{}
@@ -53,12 +85,6 @@ type CredentialSubmitterConfig struct {
 	AgeRange              ParamRange
 	MeasurementCountRange ParamRange
 
-	// Proxy is the proxy URL to route FFI requests through ("" means none).
-	Proxy string
-
-	// Timeout is the per-request timeout in seconds (<= 0 means the default).
-	Timeout float32
-
 	// Store persists the credential across runs.
 	Store *CredStore
 
@@ -68,14 +94,22 @@ type CredentialSubmitterConfig struct {
 	// Fallback is the legacy submitter used when credential submission fails.
 	Fallback model.Submitter
 
-	// UserAgent is the user-agent string used with by the http client
+	// FFI config
 	UserAgent string
+	Proxy     string
+	Timeout   float32
 }
 
 // NewCredentialSubmitter builds a [CredentialSubmitter], registering for a fresh
 // credential when there is no usable stored one.
-func NewCredentialSubmitter(
-	ctx context.Context, config CredentialSubmitterConfig) (*CredentialSubmitter, error) {
+func NewCredentialSubmitter(config CredentialSubmitterConfig, ffi credentialFFI) (*CredentialSubmitter, error) {
+	if ffi == nil {
+		ffi = passport{
+			proxy:     config.Proxy,
+			timeout:   config.Timeout,
+			userAgent: config.UserAgent,
+		}
+	}
 	baseURL := strings.TrimRight(config.BaseURL, "/")
 	cs := &CredentialSubmitter{
 		registerURL:           baseURL + signCredentialPath,
@@ -86,12 +120,10 @@ func NewCredentialSubmitter(
 		manifestVersion:       config.ManifestVersion,
 		ageRange:              config.AgeRange,
 		measurementCountRange: config.MeasurementCountRange,
-		proxy:                 config.Proxy,
-		timeout:               config.Timeout,
 		store:                 config.Store,
 		logger:                config.Logger,
 		fallback:              config.Fallback,
-		userAgent:             config.UserAgent,
+		ffi:                   ffi,
 	}
 
 	// Reuse the stored credential when it matches the current manifest version,
@@ -106,7 +138,7 @@ func NewCredentialSubmitter(
 	}
 
 	cs.logger.Info("userauth: registering for a new anonymous credential")
-	credential, err := Register(cs.registerURL, cs.publicParams, cs.manifestVersion, cs.proxy, cs.userAgent, cs.timeout)
+	credential, err := cs.ffi.register(cs.registerURL, cs.publicParams, cs.manifestVersion)
 	if err != nil {
 		return nil, err
 	}
@@ -119,7 +151,7 @@ func NewCredentialSubmitter(
 // storeCredential persists the given credential for the current manifest,
 // stamped with the staticlib's ooniauth protocol version.
 func (cs *CredentialSubmitter) storeCredential(credential string) error {
-	version, err := ProtocolVersion()
+	version, err := cs.ffi.protocolVersion()
 	if err != nil {
 		cs.logger.Warnf("userauth: cannot read protocol version: %s", err.Error())
 	}
@@ -139,11 +171,11 @@ func (cs *CredentialSubmitter) maybeMigrate(stored *StoredCredential) error {
 	if !credentialNeedsMigration(stored.ProtocolVersion) {
 		return nil
 	}
-	version, err := ProtocolVersion()
+	version, err := cs.ffi.protocolVersion()
 	if err != nil {
 		return err
 	}
-	migrated, err := MigrateCredential(stored.Credential, stored.PublicParams)
+	migrated, err := cs.ffi.migrateCredential(stored.Credential, stored.PublicParams)
 	if err != nil {
 		return err
 	}
@@ -178,7 +210,7 @@ func (cs *CredentialSubmitter) submitWithCredential(m *model.Measurement) (strin
 
 	// Stamp the measurement with the probe id derived from the credential, so the
 	// uploaded measurement carries the anonymous identity.
-	probeID, err := ProbeID(stored.Credential, cs.probeASN, cs.probeCC)
+	probeID, err := cs.ffi.probeID(stored.Credential, cs.probeASN, cs.probeCC)
 	if err != nil {
 		return "", err
 	}
@@ -197,8 +229,7 @@ func (cs *CredentialSubmitter) submitWithCredential(m *model.Measurement) (strin
 		MeasurementCountRange: cs.measurementCountRange,
 	}
 
-	result, err := Submit(cs.submitURL, string(content), cs.probeCC, cs.probeASN,
-		cs.proxy, cs.userAgent, cs.timeout, config)
+	result, err := cs.ffi.submit(cs.submitURL, string(content), cs.probeCC, cs.probeASN, config)
 	if err != nil {
 		return "", err
 	}
