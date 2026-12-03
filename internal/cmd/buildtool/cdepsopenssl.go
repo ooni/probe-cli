@@ -27,13 +27,13 @@ func cdepsOpenSSLBuildMain(globalEnv *cBuildEnv, deps buildtoolmodel.Dependencie
 	defer restore()
 
 	// See https://github.com/Homebrew/homebrew-core/blob/master/Formula/o/openssl@3.rb
-	cdepsMustFetch("https://www.openssl.org/source/openssl-3.6.3.tar.gz")
+	cdepsMustFetch("https://www.openssl.org/source/openssl-3.5.10.tar.gz")
 	deps.VerifySHA256( // must be mockable
-		"243a86649cf6f23eeb6a2ff2456e09e5d77dd9018a54d3d96b0c6bdd6ba6c7f1",
-		"openssl-3.6.3.tar.gz",
+		"809c73022dfbda5dc7c6c6908cb838d59cbbace61c02f4e6b5cbf0b3c456ca03",
+		"openssl-3.5.10.tar.gz",
 	)
-	must.Run(log.Log, "tar", "-xf", "openssl-3.6.3.tar.gz")
-	_ = deps.MustChdir("openssl-3.6.3") // must be mockable
+	must.Run(log.Log, "tar", "-xf", "openssl-3.5.10.tar.gz")
+	_ = deps.MustChdir("openssl-3.5.10") // must be mockable
 
 	mydir := filepath.Join(topdir, "CDEPS", "openssl")
 	for _, patch := range cdepsMustListPatches(mydir) {
