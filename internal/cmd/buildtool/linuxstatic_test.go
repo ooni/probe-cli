@@ -24,7 +24,7 @@ func TestLinuxStaticBuildAll(t *testing.T) {
 		return filepath.Join(faketopdir, "internal", "userauth", "lib", "linux", archDir)
 	}
 	userauthInc := filepath.Join(faketopdir, "internal", "userauth", "lib", "include")
-	tarball := "v0.1.8.tar.gz"
+	tarball := "v0.1.9.tar.gz"
 	srcURL := "https://github.com/ooni/ooniprobe-rs/archive/" + tarball
 
 	// userauthExpect returns the userauth build commands for one arch dir.
@@ -41,7 +41,7 @@ func TestLinuxStaticBuildAll(t *testing.T) {
 			Argv: []string{"tar", "-xf", tarball},
 		}, {
 			Env:  cargoEnv,
-			Argv: []string{"cargo", "build", "-p", "ooniprobe-ffi", "--release"},
+			Argv: []string{"cargo", "build", "-p", "ooniprobe-passport", "--release"},
 		}, {
 			Env:  []string{},
 			Argv: []string{"mkdir", "-p", userauthLib(archDir)},
@@ -49,7 +49,7 @@ func TestLinuxStaticBuildAll(t *testing.T) {
 			Env: []string{},
 			Argv: []string{
 				"cp",
-				filepath.Join("target", "release", "libuniffi_ooniprobe.a"),
+				filepath.Join("target", "release", "libpassport.a"),
 				userauthLib(archDir),
 			},
 		}, {
@@ -59,10 +59,10 @@ func TestLinuxStaticBuildAll(t *testing.T) {
 			Env: []string{},
 			Argv: []string{
 				"cargo", "run", "-p", "cbindgen-gen", "--",
-				"--config", filepath.Join("ooniprobe-ffi", "cbindgen.toml"),
+				"--config", filepath.Join("ooniprobe-passport", "cbindgen.toml"),
 				"--lang", "c",
 				"--output", filepath.Join(userauthInc, "ooniprobe_userauth.h"),
-				filepath.Join("ooniprobe-ffi", "src", "capi.rs"),
+				filepath.Join("ooniprobe-passport", "src", "capi.rs"),
 			},
 		}}
 	}
