@@ -492,7 +492,7 @@ func (s *Session) NewSubmitter(ctx context.Context, useAuth bool) (model.Submitt
 		return base, nil
 	}
 
-	cred, err := userauth.NewCredentialSubmitter(ctx, userauth.CredentialSubmitterConfig{
+	cred, err := userauth.NewCredentialSubmitter(userauth.CredentialSubmitterConfig{
 		BaseURL:         psc.BaseURL,
 		ProbeCC:         probeCC,
 		ProbeASN:        probeASN,
@@ -511,7 +511,7 @@ func (s *Session) NewSubmitter(ctx context.Context, useAuth bool) (model.Submitt
 		Logger:    s.Logger(),
 		Fallback:  base,
 		UserAgent: s.SoftwareName(),
-	})
+	}, nil)
 	if err != nil {
 		s.Logger().Debugf("credentials unavailable, submitting without credential: %s", err.Error())
 		return base, nil

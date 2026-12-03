@@ -38,3 +38,12 @@ type RotatedCredential struct {
 	// MeasurementUID is the collector-assigned measurement identifier.
 	MeasurementUID string
 }
+
+// credentialFFI is the userauth FFI the submitter depends on.
+type credentialFFI interface {
+	register(url, publicParams, manifestVersion string) (string, error)
+	submit(url, content, probeCC, probeASN string, cfg *CredentialConfig) (RotatedCredential, error)
+	probeID(credentialB64, probeASN, probeCC string) (string, error)
+	migrateCredential(credentialB64, publicParams string) (string, error)
+	protocolVersion() (string, error)
+}
