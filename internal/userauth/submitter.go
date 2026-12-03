@@ -7,11 +7,13 @@ import (
 	"strings"
 
 	"github.com/ooni/probe-cli/v3/internal/model"
+	"golang.org/x/mod/semver"
 )
 
 const (
-	signCredentialPath    = "/api/v1/sign_credential"
-	submitMeasurementPath = "/api/v1/submit_measurement"
+	signCredentialPath     = "/api/v1/sign_credential"
+	submitMeasurementPath  = "/api/v1/submit_measurement"
+	migrationProtocolFloor = "v0.2.0"
 )
 
 // CredentialSubmitter implements [model.Submitter].
@@ -130,16 +132,16 @@ func (cs *CredentialSubmitter) storeCredential(credential string) error {
 }
 
 // maybeMigrate upgrades a stored credential to the current on-wire format when
-// its recorded protocol version is missing or stale, then persists the migrated
-// credential stamped with the current version. It is a no-op when the stored
-// credential is already current.
+// its recorded protocol version predates migrationProtocolFloor (or is missing),
+// then persists the migrated credential stamped with the current version. It is
+// a no-op when the stored credential is already at or above the floor.
 func (cs *CredentialSubmitter) maybeMigrate(stored *StoredCredential) error {
+	if !credentialNeedsMigration(stored.ProtocolVersion) {
+		return nil
+	}
 	version, err := ProtocolVersion()
 	if err != nil {
 		return err
-	}
-	if stored.ProtocolVersion == version {
-		return nil
 	}
 	migrated, err := MigrateCredential(stored.Credential, stored.PublicParams)
 	if err != nil {
@@ -148,6 +150,22 @@ func (cs *CredentialSubmitter) maybeMigrate(stored *StoredCredential) error {
 	stored.Credential = migrated
 	stored.ProtocolVersion = version
 	return cs.store.Set(*stored)
+}
+
+// credentialNeedsMigration reports whether a credential stamped with the given
+// protocol version predates the current format.
+func credentialNeedsMigration(protocolVersion string) bool {
+	if protocolVersion == "" {
+		return true
+	}
+	v := protocolVersion
+	if !strings.HasPrefix(v, "v") {
+		v = "v" + v
+	}
+	if !semver.IsValid(v) {
+		return true
+	}
+	return semver.Compare(v, migrationProtocolFloor) < 0
 }
 
 // submitWithCredential performs the authenticated submission and credential

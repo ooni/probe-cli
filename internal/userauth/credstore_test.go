@@ -18,6 +18,7 @@ func TestCredStoreRoundTrip(t *testing.T) {
 		Credential:      "base64credential",
 		ManifestVersion: "v1",
 		PublicParams:    "base64params",
+		ProtocolVersion: "1.2.3",
 	}
 	if err := store.Set(cred); err != nil {
 		t.Fatal(err)
