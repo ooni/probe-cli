@@ -27,13 +27,13 @@ func cdepsTorBuildMain(globalEnv *cBuildEnv, deps buildtoolmodel.Dependencies) {
 	defer restore()
 
 	// See https://github.com/Homebrew/homebrew-core/blob/master/Formula/t/tor.rb
-	cdepsMustFetch("https://www.torproject.org/dist/tor-0.4.9.14.tar.gz")
+	cdepsMustFetch("https://www.torproject.org/dist/tor-0.4.9.18.tar.gz")
 	deps.VerifySHA256( // must be mockable
-		"182449ac1c8ff43278da27b69b02040e11d03d0327db6d9126e4190ec6235e4a",
-		"tor-0.4.9.14.tar.gz",
+		"d40321e3b9fadd8783e2c9d1606586592f2c65184b1c6e81d1fbe3fd586cdc59",
+		"tor-0.4.9.18.tar.gz",
 	)
-	must.Run(log.Log, "tar", "-xf", "tor-0.4.9.14.tar.gz")
-	_ = deps.MustChdir("tor-0.4.9.14") // must be mockable
+	must.Run(log.Log, "tar", "-xf", "tor-0.4.9.18.tar.gz")
+	_ = deps.MustChdir("tor-0.4.9.18") // must be mockable
 
 	mydir := filepath.Join(topdir, "CDEPS", "tor")
 	for _, patch := range cdepsMustListPatches(mydir) {
