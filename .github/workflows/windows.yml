@@ -38,6 +38,14 @@ jobs:
             mingw-w64-x86_64-gcc
             mingw-w64-i686-gcc
 
+      - name: Setup Rust toolchain
+        # No version pin here: rustup selects the toolchain pinned by ooniprobe-rs's
+        # rust-toolchain.toml when the userauth staticlib is built from source. MSYS2
+        # inherits the Windows PATH (path-type: inherit), so it sees the rustup proxy.
+        uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: i686-pc-windows-gnu,x86_64-pc-windows-gnu
+
       - name: Build the CLI
         shell: msys2 {0}
         run: |
