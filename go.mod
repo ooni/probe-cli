@@ -29,7 +29,7 @@ require (
 	github.com/montanaflynn/stats v0.12.2
 	github.com/ooni/minivpn v0.0.7
 	github.com/ooni/netem v0.0.0-20261015055222-b67b70868bcc
-	github.com/ooni/probe-assets v0.32.0
+	github.com/ooni/probe-assets v0.33.0
 	github.com/oschwald/maxminddb-golang v1.13.1
 	github.com/pborman/getopt/v2 v2.2.0
 	github.com/pion/stun v0.6.1
