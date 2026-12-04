@@ -20,6 +20,9 @@ type StoredCredential struct {
 
 	// PublicParams is the base64-encoded public parameters of that manifest.
 	PublicParams string `json:"public_params"`
+
+	// ProtocolVersion is the ooniauth protocol version of the credential.
+	ProtocolVersion string `json:"protocol_version"`
 }
 
 // CredStore persists a [StoredCredential] in a generic key-value store,

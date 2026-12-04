@@ -20,10 +20,10 @@ import (
 
 const (
 	// userauthCrate is the cargo package producing the staticlib.
-	userauthCrate = "ooniprobe-ffi"
+	userauthCrate = "ooniprobe-passport"
 
 	// userauthLibName is the name of the staticlib we install.
-	userauthLibName = "libuniffi_ooniprobe.a"
+	userauthLibName = "libpassport.a"
 
 	// userauthHeaderName is the name of the FFI header we install.
 	userauthHeaderName = "ooniprobe_userauth.h"
@@ -33,7 +33,7 @@ const (
 
 	// userauthVersion is the ooniprobe-rs release we use for BOTH the from-source
 	// build and the prebuilt bundle download.
-	userauthVersion = "0.1.8"
+	userauthVersion = "0.1.9"
 
 	// userauthSourceSHA256 pins the source tarball for userauthVersion.
 	//
@@ -42,7 +42,7 @@ const (
 	// (which pins nothing) and forget that the from-source path also
 	// needs its hash updated to match, since the mismatch only surfaces
 	// when someone actually builds with USERAUTH_FROM_SOURCE=1.
-	userauthSourceSHA256 = "9fe305e6f0deddd4d8a2a859a1806829315e8dc448885a7a184a4bc1c6f8c3c0"
+	userauthSourceSHA256 = "fa71b05eaa729fd7b995362c23691986d700145e09b96ff72975b9e0847f1575"
 
 	// userauthFromSourceEnv, when set to "1", makes the userauth subcommand build the
 	// staticlib from source instead of downloading the prebuilt bundle.
@@ -210,12 +210,12 @@ func userauthDownloadPrebuilt(deps buildtoolmodel.Dependencies) {
 	defer restore()
 
 	cdepsMustFetch("https://github.com/ooni/ooniprobe-rs/releases/download/v" +
-		userauthVersion + "/staticlib.tar.gz")
+		userauthVersion + "/passport-staticlib.tar.gz")
 
 	// The bundle has lib/ at its root, so extracting into ./internal/userauth lands
 	// the files under ./internal/userauth/lib/<os>/<arch>/ where cgo looks for them.
 	dest := filepath.Join(topdir, "internal", "userauth")
-	must.Run(log.Log, "tar", "-xzf", "staticlib.tar.gz", "-C", dest)
+	must.Run(log.Log, "tar", "-xzf", "passport-staticlib.tar.gz", "-C", dest)
 }
 
 // linuxUserauthSubcommand returns the linux userauth subcommand. We build for the
