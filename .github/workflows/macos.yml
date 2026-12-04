@@ -16,7 +16,7 @@ jobs:
   build_darwin_cli:
     runs-on: macos-15
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
         with:
           fetch-depth: 0
 
@@ -32,22 +32,22 @@ jobs:
         env:
           USERAUTH_FROM_SOURCE: "1" 
 
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v6
         with:
           name: ooniprobe-darwin-amd64
           path: ./CLI/ooniprobe-darwin-amd64
 
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v6
         with:
           name: ooniprobe-darwin-arm64
           path: ./CLI/ooniprobe-darwin-arm64
 
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v6
         with:
           name: miniooni-darwin-amd64
           path: ./CLI/miniooni-darwin-amd64
 
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v6
         with:
           name: miniooni-darwin-arm64
           path: ./CLI/miniooni-darwin-arm64
@@ -56,11 +56,11 @@ jobs:
     runs-on: macos-15
     needs: build_darwin_cli
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
         with:
           fetch-depth: 0
 
-      - uses: actions/download-artifact@v4
+      - uses: actions/download-artifact@v7
         with:
           name: ooniprobe-darwin-amd64
 
@@ -74,23 +74,23 @@ jobs:
     permissions:
       contents: write
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
         with:
           fetch-depth: 0
 
-      - uses: actions/download-artifact@v4
+      - uses: actions/download-artifact@v7
         with:
           name: ooniprobe-darwin-amd64
 
-      - uses: actions/download-artifact@v4
+      - uses: actions/download-artifact@v7
         with:
           name: ooniprobe-darwin-arm64
 
-      - uses: actions/download-artifact@v4
+      - uses: actions/download-artifact@v7
         with:
           name: miniooni-darwin-amd64
 
-      - uses: actions/download-artifact@v4
+      - uses: actions/download-artifact@v7
         with:
           name: miniooni-darwin-arm64
 
