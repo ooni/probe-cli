@@ -7,7 +7,6 @@ on:
       - "release/**"
       - "fullbuild"
       - "windowsbuild"
-      - "chore/setup-rust-toolchain"
     tags:
       - "v*"
   schedule:
