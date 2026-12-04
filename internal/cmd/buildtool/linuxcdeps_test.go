@@ -40,7 +40,7 @@ func TestLinuxCdepsBuildMain(t *testing.T) {
 		expect: []buildtooltest.ExecExpectations{{
 			Env: []string{},
 			Argv: []string{
-				"curl", "-fsSLO", "https://zlib.net/fossils/zlib-1.4.tar.gz",
+				"curl", "-fsSLO", "https://zlib.net/zlib-1.4.tar.gz",
 			},
 		}, {
 			Env: []string{},
