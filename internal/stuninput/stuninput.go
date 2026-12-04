@@ -10,7 +10,7 @@ import (
 // TODO(bassosimone): we need to keep this list in sync with
 // the list internally used by TPO's snowflake.
 //
-// We should sync with https://gitlab.torproject.org/tpo/applications/tor-browser-build/-/blob/main/projects/tor-expert-bundle/pt_config.json
+// We should sync with https://gitlab.torproject.org/tpo/anti-censorship/rdsys-admin/-/blob/main/conf/builtin.json
 var inputs = map[string]bool{
 	"stun.epygi.com:3478":      true,
 	"stun.uls.co.za:3478":      true,
