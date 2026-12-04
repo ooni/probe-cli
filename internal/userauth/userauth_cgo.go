@@ -9,8 +9,8 @@ package userauth
 // #cgo linux,386 LDFLAGS: -L${SRCDIR}/lib/linux/x86 -lpassport -ldl -lm -lpthread
 // #cgo darwin,amd64 LDFLAGS: -L${SRCDIR}/lib/macos/x86_64 -lpassport -framework CoreFoundation -framework Security
 // #cgo darwin,arm64 LDFLAGS: -L${SRCDIR}/lib/macos/aarch64 -lpassport -framework CoreFoundation -framework Security
-// #cgo windows,amd64 LDFLAGS: -L${SRCDIR}/lib/windows/x86_64 -lpassport -lws2_32 -luserenv -lbcrypt -lntdll
-// #cgo windows,386 LDFLAGS: -L${SRCDIR}/lib/windows/x86 -lpassport -lws2_32 -luserenv -lbcrypt -lntdll
+// #cgo windows,amd64 LDFLAGS: -L${SRCDIR}/lib/windows/x86_64 -lpassport -lws2_32 -luserenv -lbcrypt -lntdll -lsynchronization
+// #cgo windows,386 LDFLAGS: -L${SRCDIR}/lib/windows/x86 -lpassport -lws2_32 -luserenv -lbcrypt -lntdll -lsynchronization
 // #include <stdlib.h>
 // #include "ooniprobe_userauth.h"
 import "C"
