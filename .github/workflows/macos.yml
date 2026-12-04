@@ -28,9 +28,14 @@ jobs:
           go-version: "${{ steps.goversion.outputs.version }}"
           cache-key-suffix: "-macos-${{ steps.goversion.outputs.version }}"
 
+      - name: Setup Rust toolchain
+        uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: x86_64-apple-darwin,aarch64-apple-darwin
+
       - run: make CLI/darwin
         env:
-          USERAUTH_FROM_SOURCE: "1" 
+          USERAUTH_FROM_SOURCE: "1"
 
       - uses: actions/upload-artifact@v6
         with:
