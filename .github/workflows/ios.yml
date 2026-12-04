@@ -16,7 +16,7 @@ jobs:
   build_ios_mobile:
     runs-on: macos-15
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
         with:
           fetch-depth: 0
 
@@ -33,67 +33,67 @@ jobs:
 
       - run: make EXPECTED_XCODE_VERSION=16.4 ios
 
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v6
         with:
           name: libcrypto.xcframework.zip
           path: ./MOBILE/ios/libcrypto.xcframework.zip
 
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v6
         with:
           name: libcrypto.podspec
           path: ./MOBILE/ios/libcrypto.podspec
 
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v6
         with:
           name: libevent.xcframework.zip
           path: ./MOBILE/ios/libevent.xcframework.zip
 
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v6
         with:
           name: libevent.podspec
           path: ./MOBILE/ios/libevent.podspec
 
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v6
         with:
           name: libssl.xcframework.zip
           path: ./MOBILE/ios/libssl.xcframework.zip
 
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v6
         with:
           name: libssl.podspec
           path: ./MOBILE/ios/libssl.podspec
 
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v6
         with:
           name: libtor.xcframework.zip
           path: ./MOBILE/ios/libtor.xcframework.zip
 
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v6
         with:
           name: libtor.podspec
           path: ./MOBILE/ios/libtor.podspec
 
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v6
         with:
           name: libz.xcframework.zip
           path: ./MOBILE/ios/libz.xcframework.zip
 
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v6
         with:
           name: libz.podspec
           path: ./MOBILE/ios/libz.podspec
 
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v6
         with:
           name: oonimkall.xcframework.zip
           path: ./MOBILE/ios/oonimkall.xcframework.zip
 
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v6
         with:
           name: oonimkall.podspec
           path: ./MOBILE/ios/oonimkall.podspec
 
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v6
         with:
           name: Package.swift
           path: ./MOBILE/ios/Package.swift
@@ -104,59 +104,59 @@ jobs:
     permissions:
       contents: write
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
         with:
           fetch-depth: 0
 
-      - uses: actions/download-artifact@v4
+      - uses: actions/download-artifact@v7
         with:
           name: libcrypto.xcframework.zip
 
-      - uses: actions/download-artifact@v4
+      - uses: actions/download-artifact@v7
         with:
           name: libcrypto.podspec
 
-      - uses: actions/download-artifact@v4
+      - uses: actions/download-artifact@v7
         with:
           name: libevent.xcframework.zip
 
-      - uses: actions/download-artifact@v4
+      - uses: actions/download-artifact@v7
         with:
           name: libevent.podspec
 
-      - uses: actions/download-artifact@v4
+      - uses: actions/download-artifact@v7
         with:
           name: libssl.xcframework.zip
 
-      - uses: actions/download-artifact@v4
+      - uses: actions/download-artifact@v7
         with:
           name: libssl.podspec
 
-      - uses: actions/download-artifact@v4
+      - uses: actions/download-artifact@v7
         with:
           name: libtor.xcframework.zip
 
-      - uses: actions/download-artifact@v4
+      - uses: actions/download-artifact@v7
         with:
           name: libtor.podspec
 
-      - uses: actions/download-artifact@v4
+      - uses: actions/download-artifact@v7
         with:
           name: libz.xcframework.zip
 
-      - uses: actions/download-artifact@v4
+      - uses: actions/download-artifact@v7
         with:
           name: libz.podspec
 
-      - uses: actions/download-artifact@v4
+      - uses: actions/download-artifact@v7
         with:
           name: oonimkall.xcframework.zip
 
-      - uses: actions/download-artifact@v4
+      - uses: actions/download-artifact@v7
         with:
           name: oonimkall.podspec
 
-      - uses: actions/download-artifact@v4
+      - uses: actions/download-artifact@v7
         with:
           name: Package.swift
 
@@ -199,12 +199,12 @@ jobs:
             license_name: "The 3-Clause BSD License"
             license_url: "https://opensource.org/licenses/BSD-3-Clause"
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
         with:
           fetch-depth: 0
 
       - name: Set up JDK
-        uses: actions/setup-java@v4
+        uses: actions/setup-java@v5
         with:
           java-version: '17'
           distribution: 'temurin'
@@ -216,13 +216,13 @@ jobs:
           gpg-passphrase: ${{ secrets.GPG_PASSPHRASE }}
 
       - name: Download ${{ matrix.lib }} xcframework
-        uses: actions/download-artifact@v4
+        uses: actions/download-artifact@v7
         with:
           name: ${{ matrix.lib }}.xcframework.zip
           path: maven/ios
 
       - name: Download ${{ matrix.lib }} podspec
-        uses: actions/download-artifact@v4
+        uses: actions/download-artifact@v7
         with:
           name: ${{ matrix.lib }}.podspec
           path: maven/ios
