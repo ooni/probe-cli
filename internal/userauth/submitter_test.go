@@ -292,6 +292,40 @@ func TestCredentialSubmitterSubmit(t *testing.T) {
 		}
 	})
 
+	t.Run("keeps the existing credential when submission is accepted without rotation", func(t *testing.T) {
+		store := seed()
+		fallback := &mocks.Submitter{MockSubmit: func(ctx context.Context, m *model.Measurement) (string, error) {
+			t.Fatal("unexpected fallback call")
+			return "", nil
+		}}
+		ffi := &fakeFFI{
+			MockProbeID: func(credentialB64, probeASN, probeCC string) (string, error) {
+				return "probe-id", nil
+			},
+			MockSubmit: func(url, content, probeCC, probeASN string, cfg *CredentialConfig) (RotatedCredential, error) {
+				// Accepted (no error) but no rotated credential came back.
+				return RotatedCredential{Credential: "", MeasurementUID: "uid-xyz"}, nil
+			},
+		}
+		cs, err := NewCredentialSubmitter(testConfig(store, fallback), ffi)
+		if err != nil {
+			t.Fatal(err)
+		}
+
+		m := &model.Measurement{}
+		uid, err := cs.Submit(context.Background(), m)
+		if err != nil {
+			t.Fatal(err)
+		}
+
+		if uid != "uid-xyz" || m.MeasurementUID != "uid-xyz" {
+			t.Fatalf("unexpected uid=%q measurementUID=%q", uid, m.MeasurementUID)
+		}
+		if got := store.Get(); got.Credential != "cred" {
+			t.Fatalf("expected existing credential preserved, got %+v", got)
+		}
+	})
+
 	t.Run("falls back to the collector when submission fails", func(t *testing.T) {
 		store := seed()
 		fallbackCalled := false

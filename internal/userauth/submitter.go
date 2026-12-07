@@ -233,9 +233,16 @@ func (cs *CredentialSubmitter) submitWithCredential(m *model.Measurement) (strin
 		return "", err
 	}
 
+	cs.logger.Infof("userauth: submission accepted (verification_status=%q)", result.VerificationStatus)
+	if result.Error != "" {
+		cs.logger.Warnf("userauth: backend reported a non-fatal submission error: %s", result.Error)
+	}
+
 	// Persist the rotated credential for the next submission.
-	if err := cs.storeCredential(result.Credential); err != nil {
-		return "", err
+	if result.Credential != "" {
+		if err := cs.storeCredential(result.Credential); err != nil {
+			return "", err
+		}
 	}
 
 	cs.logger.Infof("Measurement URL: https://explorer.ooni.org/m/%s", result.MeasurementUID)
