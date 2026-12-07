@@ -157,10 +157,10 @@ func TestNewCredentialSubmitter(t *testing.T) {
 		}
 	})
 
-	t.Run("falls back to registering when migration fails", func(t *testing.T) {
+	t.Run("keeps using the existing credential when migration fails", func(t *testing.T) {
 		store := NewCredStore(&kvstore.Memory{})
 		_ = store.Set(StoredCredential{Credential: "old", ManifestVersion: "v1", PublicParams: "pp", ProtocolVersion: "0.1.9"})
-		migrateCalls, registerCalls := 0, 0
+		migrateCalls := 0
 		ffi := &fakeFFI{
 			MockProtocolVersion: func() (string, error) { return "0.2.0", nil },
 			MockMigrateCredential: func(credentialB64, publicParams string) (string, error) {
@@ -168,8 +168,8 @@ func TestNewCredentialSubmitter(t *testing.T) {
 				return "", errors.New("boom")
 			},
 			MockRegister: func(url, publicParams, manifestVersion string) (string, error) {
-				registerCalls++
-				return "fresh", nil
+				t.Fatal("unexpected register call")
+				return "", nil
 			},
 		}
 
@@ -177,11 +177,13 @@ func TestNewCredentialSubmitter(t *testing.T) {
 			t.Fatal(err)
 		}
 
-		if migrateCalls != 1 || registerCalls != 1 {
-			t.Fatalf("expected migrate then register, got migrate=%d register=%d", migrateCalls, registerCalls)
+		if migrateCalls != 1 {
+			t.Fatalf("expected 1 migrate, got %d", migrateCalls)
 		}
-		if got := store.Get(); got.Credential != "fresh" || got.ProtocolVersion != "0.2.0" {
-			t.Fatalf("got %+v", got)
+
+		// The failed migration must leave the original credential untouched.
+		if got := store.Get(); got.Credential != "old" || got.ProtocolVersion != "0.1.9" {
+			t.Fatalf("expected original credential preserved, got %+v", got)
 		}
 	})
 
