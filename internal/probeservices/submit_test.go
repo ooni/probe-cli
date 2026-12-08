@@ -123,6 +123,11 @@ func TestSubmit(t *testing.T) {
 		if muid != expect.MeasurementUID {
 			t.Fatal("unexpected measurement UID", muid)
 		}
+
+		// the measurement itself must be stamped with the UID
+		if measurement.MeasurementUID != expect.MeasurementUID {
+			t.Fatal("measurement not stamped with UID", measurement.MeasurementUID)
+		}
 	})
 
 	t.Run("we can use cloudfronting", func(t *testing.T) {
