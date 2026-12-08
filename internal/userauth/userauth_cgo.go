@@ -39,7 +39,9 @@ type submitResult struct {
 
 // submitBody is the subset of the collector response body we care about.
 type submitBody struct {
-	MeasurementUID string `json:"measurement_uid"`
+	MeasurementUID     string `json:"measurement_uid"`
+	VerificationStatus string `json:"verification_status"`
+	Error              string `json:"error"`
 }
 
 func httpStatusOK(code int) bool {
@@ -158,20 +160,17 @@ func Submit(url, content, probeCC, probeASN, proxy, userAgent string, timeout fl
 		return RotatedCredential{}, fmt.Errorf("userauth: submission failed (status %d): %s",
 			result.StatusCode, result.Body)
 	}
-	// For an authenticated submission we expect a rotated credential back.
-	if cfg != nil && result.Credential == "" {
-		return RotatedCredential{}, fmt.Errorf("userauth: authenticated submission returned no credential: %s",
-			result.Body)
-	}
 
-	// The measurement UID lives in the collector response body; a parse failure
-	// here is non-fatal (the submission itself already succeeded).
+	// The acknowledgement fields live in the collector response body; a parse
+	// failure here is non-fatal (the submission itself already succeeded).
 	var body submitBody
 	_ = json.Unmarshal([]byte(result.Body), &body)
 
 	return RotatedCredential{
-		Credential:     result.Credential,
-		MeasurementUID: body.MeasurementUID,
+		Credential:         result.Credential,
+		MeasurementUID:     body.MeasurementUID,
+		VerificationStatus: body.VerificationStatus,
+		Error:              body.Error,
 	}, nil
 }
 
