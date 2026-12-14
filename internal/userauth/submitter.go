@@ -131,9 +131,10 @@ func NewCredentialSubmitter(config CredentialSubmitterConfig, ffi credentialFFI)
 	stored := cs.store.Get()
 	if stored.Credential != "" && stored.ManifestVersion == cs.manifestVersion {
 		if err := cs.maybeMigrate(&stored); err != nil {
-			cs.logger.Warnf("userauth: cannot migrate stored credential, using the existing one: %s", err.Error())
+			cs.logger.Warnf("userauth: cannot migrate stored credential, registering anew: %s", err.Error())
+		} else {
+			return cs, nil
 		}
-		return cs, nil
 	}
 
 	cs.logger.Info("userauth: registering for a new anonymous credential")
