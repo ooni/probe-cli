@@ -382,4 +382,40 @@ func TestCredentialSubmitterSubmit(t *testing.T) {
 			t.Fatalf("expected fallback uid, got %q", uid)
 		}
 	})
+
+	t.Run("returns the context error without touching the FFI when the context is cancelled", func(t *testing.T) {
+		store := seed()
+		fallbackCalled := false
+		fallback := &mocks.Submitter{MockSubmit: func(ctx context.Context, m *model.Measurement) (string, error) {
+			fallbackCalled = true
+			return "fallback-uid", nil
+		}}
+		ffi := &fakeFFI{
+			MockProbeID: func(credentialB64, probeASN, probeCC string) (string, error) {
+				t.Fatal("unexpected probeID call on a cancelled context")
+				return "", nil
+			},
+			MockSubmit: func(url, content, probeCC, probeASN string, cfg *CredentialConfig) (RotatedCredential, error) {
+				t.Fatal("unexpected submit call on a cancelled context")
+				return RotatedCredential{}, nil
+			},
+		}
+		cs, err := NewCredentialSubmitter(testConfig(store, fallback), ffi)
+		if err != nil {
+			t.Fatal(err)
+		}
+
+		ctx, cancel := context.WithCancel(context.Background())
+		cancel()
+		uid, err := cs.Submit(ctx, &model.Measurement{})
+		if !errors.Is(err, context.Canceled) {
+			t.Fatalf("expected context.Canceled, got %v", err)
+		}
+		if uid != "" {
+			t.Fatalf("expected empty uid, got %q", uid)
+		}
+		if fallbackCalled {
+			t.Fatal("fallback must not be used on a cancelled context")
+		}
+	})
 }
