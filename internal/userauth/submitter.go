@@ -253,6 +253,10 @@ func (cs *CredentialSubmitter) submitWithCredential(m *model.Measurement) (strin
 // Submit implements [model.Submitter]. It submits the measurement using the
 // stored credential and persists the rotated credential.
 func (cs *CredentialSubmitter) Submit(ctx context.Context, m *model.Measurement) (string, error) {
+	if err := ctx.Err(); err != nil {
+		return "", err
+	}
+
 	uid, err := cs.submitWithCredential(m)
 	if err != nil {
 		cs.logger.Warnf("userauth: credential submission failed, falling back to collector: %s", err.Error())
